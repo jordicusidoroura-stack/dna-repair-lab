@@ -9,10 +9,15 @@ description = "A teaching model of DNA repair, platinum and PARP inhibition, cal
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-dependencies = ["numpy>=1.24", "scipy>=1.10"]
+# compare.py imports sklearn.ensemble, so it is a real runtime dependency:
+# without it, `pip install dnarepair` gives a package that cannot be imported.
+dependencies = ["numpy>=1.24", "scipy>=1.10", "scikit-learn>=1.3"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.4", "nbclient>=0.9", "nbformat>=5.9", "jupyter"]
+# matplotlib and pandas are not used by the package, only by the notebooks --
+# but CI executes those, so a clean runner needs them.
+dev = ["pytest>=7.4", "nbclient>=0.9", "nbformat>=5.9", "jupyter", "ipykernel",
+       "matplotlib>=3.7", "pandas>=1.5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
