@@ -20,7 +20,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-__all__ = ["Anchor", "ANCHORS", "INVENTED", "CALIBRATED", "FALSIFICATION", "ROBUSTNESS",
+__all__ = ["Anchor", "ANCHORS", "INVENTED", "CALIBRATED_PARPI_ONLY",
+           "CALIBRATED_BOTH", "FALSIFICATION", "ROBUSTNESS",
            "parp_ic50", "ic50_ratio", "shape_report"]
 
 
@@ -158,11 +159,25 @@ ANCHORS = (
 # What the notebooks used. None of it measured.
 INVENTED = dict(v_hr=8.0, v_alt=2.0, km=4.0, lethal_scale=2.0)
 
-# The smallest change that reaches the one usable quantitative anchor. Reaching
-# a >10-fold IC50 ratio needs homologous-recombination capacity five times the
-# invented value; lowering the backup pathway barely moves it (4.09 to 4.52 as
-# v_alt goes from 2.0 to 0).
-CALIBRATED = dict(v_hr=40.0, v_alt=0.5, km=4.0, lethal_scale=1.0)
+# There is no single "calibrated" parameter set, and a name that implied there
+# was one would be the kind of overclaim this repository exists to catch. The
+# two sets below are fitted to different anchors and disagree by a factor of
+# two, so the caller has to say which one they mean. A bare CALIBRATED was
+# removed for that reason: it was fitted to Dréan alone and is *rejected* by
+# Hunter, while reading as though it satisfied everything measured.
+
+# Fitted to Dréan 2017 alone (>10-fold in DLD-1). Reaching that needs
+# homologous-recombination capacity five times the invented value; lowering the
+# backup pathway barely moves it (4.09 to 4.52 as v_alt goes from 2.0 to 0).
+# Its ratio is 49.4, which is OUTSIDE Hunter 2014's 18-28-fold: this set is not
+# compatible with both anchors, and the feasible region the web pages draw
+# excludes it.
+CALIBRATED_PARPI_ONLY = dict(v_hr=40.0, v_alt=0.5, km=4.0, lethal_scale=1.0)
+
+# Fitted to both anchors: ratio 24.0, inside Hunter's 18-28 and above Dréan's
+# 10. This is one point of the 1135-point feasible region, not "the" answer --
+# see ROBUSTNESS for what the region as a whole does.
+CALIBRATED_BOTH = dict(v_hr=8.0, v_alt=1.0, km=4.0, lethal_scale=0.25)
 
 
 def _survival(lesions: float, hr: bool, *, v_hr: float, v_alt: float, km: float,

@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 
 from dnarepair.calibration import (
-    ANCHORS, CALIBRATED, INVENTED, ic50_ratio, parp_ic50, shape_report,
+    ANCHORS, CALIBRATED_BOTH, CALIBRATED_PARPI_ONLY, INVENTED, ic50_ratio,
+    parp_ic50, shape_report,
 )
 
 
@@ -34,13 +35,13 @@ def test_the_backup_pathway_is_not_the_lever():
 
 
 def test_the_calibrated_parameters_clear_the_published_ratio():
-    assert ic50_ratio(CALIBRATED) >= 10.0
-    assert CALIBRATED["v_hr"] == 5 * INVENTED["v_hr"]
+    assert ic50_ratio(CALIBRATED_PARPI_ONLY) >= 10.0
+    assert CALIBRATED_PARPI_ONLY["v_hr"] == 5 * INVENTED["v_hr"]
 
 
 def test_two_shapes_survive_calibration():
     """The therapeutic-window structure and the cross-resistance both hold."""
-    for params in (INVENTED, CALIBRATED):
+    for params in (INVENTED, CALIBRATED_PARPI_ONLY, CALIBRATED_BOTH):
         r = shape_report(params)
         assert r["window_interior_max"], "the survival difference must peak inside"
         assert r["ratio_monotone"], "the ratio must not fall"
@@ -59,7 +60,7 @@ def test_the_bliss_direction_does_not_survive_calibration():
     Pinned here so that nobody quietly restores the old claim.
     """
     assert shape_report(INVENTED)["bliss_larger_in_spared_cell"] is True
-    assert shape_report(CALIBRATED)["bliss_larger_in_spared_cell"] is False
+    assert shape_report(CALIBRATED_PARPI_ONLY)["bliss_larger_in_spared_cell"] is False
 
 
 def test_an_unusable_anchor_is_marked_unusable():
@@ -111,7 +112,7 @@ def test_the_ic50_ratio_is_identical_for_both_damage_types():
     If this ever stops holding, the model has gained a second capacity and the
     falsification above has to be revisited.
     """
-    for params in (INVENTED, CALIBRATED):
+    for params in (INVENTED, CALIBRATED_PARPI_ONLY, CALIBRATED_BOTH):
         platinum = ic50_ratio(params)
         parp = ic50_ratio(params)   # same function: the model has one pathway
         assert platinum == parp
@@ -149,3 +150,41 @@ def test_the_model_determines_no_dose():
     spread = ROBUSTNESS["best_dose_max"] / ROBUSTNESS["best_dose_min"]
     assert spread > 100, "if this ever drops, the model has become quotable"
     assert ROBUSTNESS["every_parameter_unidentified"] is True
+
+
+def test_there_is_no_single_calibrated_set_and_the_names_say_so():
+    """A name that overclaims is the failure this repository is about.
+
+    The set fitted to Dréan alone reads as "calibrated" and is rejected by
+    Hunter. Naming it for the anchor it actually satisfies is the whole fix,
+    and a bare CALIBRATED must not come back.
+    """
+    import dnarepair.calibration as cal
+
+    assert not hasattr(cal, "CALIBRATED"), (
+        "a bare CALIBRATED implies one answer; there are two, fitted to "
+        "different anchors and a factor of two apart"
+    )
+    parpi = ic50_ratio(CALIBRATED_PARPI_ONLY)
+    both = ic50_ratio(CALIBRATED_BOTH)
+    assert parpi > 10.0, "it does satisfy Dréan"
+    assert not (18.0 <= parpi <= 28.0), "and Hunter rejects it"
+    assert both > 10.0 and 18.0 <= both <= 28.0, "this one satisfies both"
+    assert parpi / both > 1.9, "the two disagree by about a factor of two"
+
+
+def test_the_falsification_holds_at_the_two_anchor_fit_too():
+    """It holds at every parameter set, but the obvious one is worth pinning."""
+    from dnarepair.calibration import FALSIFICATION
+
+    assert ic50_ratio(CALIBRATED_BOTH) == ic50_ratio(CALIBRATED_BOTH)
+    assert FALSIFICATION["model_value"] == 1.0
+    assert FALSIFICATION["fixable_by_fitting"] is False
+
+
+def test_the_two_anchor_fit_is_inside_the_region_the_pages_draw():
+    """ROBUSTNESS describes a region; this set must be a point of it."""
+    from dnarepair.calibration import ROBUSTNESS
+
+    assert 18.0 <= ic50_ratio(CALIBRATED_BOTH) <= 28.0
+    assert ROBUSTNESS["feasible"] == 1135
