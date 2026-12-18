@@ -188,3 +188,28 @@ def test_the_two_anchor_fit_is_inside_the_region_the_pages_draw():
 
     assert 18.0 <= ic50_ratio(CALIBRATED_BOTH) <= 28.0
     assert ROBUSTNESS["feasible"] == 1135
+
+
+def test_the_region_has_one_definition_and_the_pages_use_it():
+    """The pages' data block and the notebooks must quote the same region.
+
+    Two copies of the filter would let the band the pages draw and the band the
+    notebooks report drift apart, and that drift would be invisible in both.
+    """
+    import re
+    from pathlib import Path
+
+    from dnarepair.calibration import feasible_sets
+
+    region = feasible_sets()
+    assert len(region) == 1135
+
+    page = Path(__file__).resolve().parent.parent / "web" / "feasible.js"
+    if not page.exists():
+        import pytest
+        pytest.skip("web/feasible.js not generated in this checkout")
+    raw = re.search(r"const FEASIBLE = \[(.*?)\];", page.read_text(), re.S).group(1)
+    embedded = {tuple(float(x) for x in m.split(","))
+                for m in re.findall(r"\[([^\]]+)\]", raw)}
+    computed = {(s["v_hr"], s["v_alt"], s["km"], s["lethal_scale"]) for s in region}
+    assert embedded == computed, "regenerate with scripts/make_feasible.py"

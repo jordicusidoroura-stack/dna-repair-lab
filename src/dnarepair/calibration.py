@@ -21,6 +21,7 @@ from dataclasses import dataclass
 import numpy as np
 
 __all__ = ["Anchor", "ANCHORS", "INVENTED", "CALIBRATED_PARPI_ONLY",
+           "feasible_sets", "GRID", "HUNTER_LOW", "HUNTER_HIGH",
            "CALIBRATED_BOTH", "FALSIFICATION", "ROBUSTNESS",
            "parp_ic50", "ic50_ratio", "shape_report"]
 
@@ -283,3 +284,48 @@ ROBUSTNESS = {
     "cross_resistance_fails_when": "lethal_scale <= 0.2, a region the anchors allow",
     "every_parameter_unidentified": True,
 }
+
+
+# ---------------------------------------------------------------------------
+# The feasible region, defined once.
+#
+# Two anchors cannot pin four parameters, so "the calibrated model" is not a
+# point but a region: every parameter set whose IC50 ratio falls inside Hunter
+# 2014's 18-28-fold, which implies Dréan 2017's >10-fold.
+#
+# This lives here, and not in the script that writes the web pages' data block
+# or in a notebook, because a second copy of the definition is a place for the
+# two to drift apart -- and a drift between "the region the pages draw" and
+# "the region the notebooks quote" would be invisible in both.
+GRID = dict(
+    v_hr=(1.0, 80.0, 14),
+    v_alt=(0.05, 8.0, 12),
+    km=(0.5, 32.0, 10),
+    lethal_scale=(0.05, 8.0, 12),
+)
+HUNTER_LOW, HUNTER_HIGH = 18.0, 28.0
+
+
+def feasible_sets(grid: dict | None = None,
+                  low: float = HUNTER_LOW,
+                  high: float = HUNTER_HIGH) -> list[dict]:
+    """Every parameter set on the grid that both published anchors allow.
+
+    Returns 1135 of 20160 sets at the defaults. The grid's bounds are a choice,
+    so this is a *lower bound* on the uncertainty, not the whole of it: widening
+    the grid widens the region.
+    """
+    import itertools
+
+    g = grid or GRID
+    axes = [np.round(np.geomspace(lo, hi, n), 3) for lo, hi, n in g.values()]
+    out = []
+    for combo in itertools.product(*axes):
+        params = {k: float(v) for k, v in zip(g, combo)}
+        try:
+            ratio = ic50_ratio(params)
+        except (ValueError, RuntimeError):
+            continue
+        if ratio is not None and np.isfinite(ratio) and low <= ratio <= high:
+            out.append(params)
+    return out
