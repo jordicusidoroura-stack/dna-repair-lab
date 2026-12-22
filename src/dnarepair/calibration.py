@@ -1,6 +1,6 @@
 """Published anchors, and what happens to this repository's model when it meets them.
 
-Every parameter in :mod:`cellsentence.repair` was invented. This module holds
+Every parameter in :mod:`dnarepair.repair` was invented. This module holds
 the measured values that constrain some of them, where each came from, and the
 result of asking the model to reproduce them.
 

@@ -1,6 +1,6 @@
 """Induction, toxicity budgets, and what maintenance can and cannot hold.
 
-This adds the three things the repair model in :mod:`cellsentence.repair`
+This adds the three things the repair model in :mod:`dnarepair.repair`
 lacked, each of which a reader of notebook 14 pointed out was missing:
 
 1. **An acute ceiling.** A dose above the maximum tolerated dose is not
@@ -95,7 +95,7 @@ def run_regimen(revertant_fraction: float, regimen: Regimen, *, n_periods: int =
     """Induction to the budget, then the switch, tracking both clones.
 
     No ceiling is placed on burden here, unlike
-    :func:`cellsentence.repair.simulate_reversion`: capping it at the starting
+    :func:`dnarepair.repair.simulate_reversion`: capping it at the starting
     size made four different outcomes converge on one line and was read as the
     tumours sharing a fate. Growth runs free and the curves separate.
     """

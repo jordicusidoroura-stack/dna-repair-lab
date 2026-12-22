@@ -121,7 +121,7 @@ def _scores(pred, truth) -> dict:
 def run_comparison(pop: dict, quantile: float = 0.70, seed: int = 0) -> dict:
     """Fit both contenders and score them on interpolation and extrapolation.
 
-    ``pop`` is the dict returned by ``cellsentence.pk.make_population``.
+    ``pop`` is the dict returned by ``dnarepair.pk.make_population``.
 
     Returns a dict with a ``rows`` list of result records and the dose cut
     used, ready to put in a DataFrame.
