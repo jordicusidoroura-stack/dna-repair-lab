@@ -1,4 +1,8 @@
 
-dist/
-colab/
+*.egg-info/
 *.whl
+.ipynb_checkpoints/
+__pycache__/
+build/
+colab/
+dist/
