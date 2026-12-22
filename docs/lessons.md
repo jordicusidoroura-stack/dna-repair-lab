@@ -668,3 +668,64 @@ against a shared floor, and no model of the data stands behind it.
 
 Report the ordering. The correlation was the more impressive number and the
 weaker evidence.
+
+## 31. A boolean printed from a correlation over five points
+
+The battery's report ends with three lines: `is_invariant`, `discriminates`,
+and `text explains more than structure`. The first two are direct comparisons
+against the run's own noise floor and are as solid as the floor is. The third
+is not the same kind of thing: it compares two Pearson correlations, each over
+the five non-floor pairs, and prints the winner as a bare `True`.
+
+Measured, that comparison was +0.497 for text against +0.261 for structure, at
+p = 0.394 and p = 0.671. Leaving one pair out moved the text correlation
+anywhere from +0.343 to +0.995. Nothing separating those two numbers survives.
+
+Printed in the same column as two findings that do hold, it reads as a third
+finding. The report now says, where it prints that line, how many pairs it
+rests on and that leaving one out swings it.
+
+Pooling fixes it. Across the two prompt sets run on the same model, each scored
+against its own floor, text gave r = +0.652 (p = 0.041) with a worst
+leave-one-out of +0.629, and structure +0.379 (p = 0.280), worst +0.200. The
+conclusion is the one the single run suggested. It took ten comparisons to earn
+it, and the verdict line claimed it on five.
+
+## 32. The noise floor is not a constant of the model
+
+Two runs on the same model, the same weights and the same cosmetic change
+(a concentration written `0.5` and `0.50`) gave floors of 0.524 and 0.667.
+Twenty-seven per cent apart.
+
+So a floor measured once cannot be carried to another experiment, and a score
+from one prompt set cannot be compared with a score from another unless each is
+expressed against the floor of its own run. The design already recomputes it
+per experiment; this is the measurement showing why that was not optional.
+It also means the floor itself is a quantity worth reporting, not plumbing.
+
+## 33. Five figures in the repository, none with code that makes them
+
+Every PNG in `docs/` was produced by a script that was run once and not kept.
+No notebook saves a figure; nothing in the repository regenerates any of them.
+They could not be checked, reproduced, or corrected when the model changed.
+
+That last one is not hypothetical. `synthetic_lethality.png` was drawn with the
+parameter set this repository later rejected: lesson 24 renamed it
+`CALIBRATED_PARPI_ONLY` because its ratio of 49.4 falls outside the published
+18 to 28. The figure's headline number, a maximum selectivity of 0.78, is not
+what the accepted set gives — that is 0.86, at a dose of 1.05 rather than 6.
+So the picture in the repository contradicted the calibration section of its
+own README, and a reader would have believed the picture.
+
+It also printed the tumour kill as 6.6 orders of magnitude. Across the 1135
+compatible sets at the dose the model itself calls most selective, the kill
+runs from 2.1 to 54 orders, median 13: 9% of sets do worse than the printed
+figure and 40% drive the tumour to the solver's floor.
+
+`scripts/make_figures.py` now draws it from the package, and the panel states
+the range. The other four figures are still orphans, and the README says so
+rather than passing them off as reproducible.
+
+A figure is a claim. If no committed code produces it, it is a claim with no
+method, and it will go on being believed after the method that made it has been
+retracted.
