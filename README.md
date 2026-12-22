@@ -123,6 +123,19 @@ python3 scripts/verify_band_js.py      # needs node
 
 ---
 
+## Limitations
+
+- **No parameter of this model is determined by published data** (lessons 19
+  and 23). Before quoting any number it produces, read those.
+- **The published anchors disagree with each other** by two orders of
+  magnitude depending on the cell system.
+- **It is a model of cells.** No patient, no pharmacokinetics, no organ. Its
+  "cumulative toxicity" is one abstract number with an invented ceiling.
+- **The web pages carry their own copy of the model** so they run offline. The
+  copy is checked against the Python on every CI run rather than trusted.
+
+---
+
 ## Read this first
 
 `docs/lessons.md` — twenty-three entries, each pointing at the run that
